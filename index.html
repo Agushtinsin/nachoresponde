@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>como respondería nacho</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; background:#0b0b0f; color:#eaeaf2; }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 24px; }
+    header { display:flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    h1 { margin: 0 0 6px; font-size: 22px; font-weight: 800; letter-spacing: .2px; }
+    .sub { opacity:.65; font-size: 12px; margin: 0 0 16px; }
+    .shell { display:grid; grid-template-columns: 1fr; gap: 12px; }
+    .chat { border: 1px solid #232336; border-radius: 18px; padding: 14px; background: #0f0f16; min-height: 56vh; overflow:auto; }
+    .row { display:flex; gap:10px; margin: 10px 0; }
+    .msg { padding: 10px 12px; border-radius: 14px; max-width: 85%; line-height: 1.25; white-space: pre-wrap; word-break: break-word; }
+    .me { justify-content: flex-end; }
+    .me .msg { background:#2a2a44; }
+    .bot { justify-content: flex-start; }
+    .bot .msg { background:#171727; border:1px solid #232336; }
+    .meta { font-size: 11px; opacity:.55; margin-top: 4px; }
+    .bar { display:flex; gap:10px; align-items: center; }
+    input[type="text"] { flex:1; padding: 12px 12px; border-radius: 14px; border:1px solid #232336; background:#0f0f16; color:#eaeaf2; outline:none; }
+    button { padding: 12px 14px; border-radius: 14px; border:1px solid #232336; background:#1b1b2c; color:#eaeaf2; cursor:pointer; }
+    button:hover { filter: brightness(1.08); }
+    button:active { transform: translateY(1px); }
+    .panel { border: 1px solid #232336; border-radius: 18px; padding: 14px; background: #0f0f16; }
+    .panel h2 { margin:0 0 10px; font-size: 13px; opacity:.9; }
+    .controls { display:grid; grid-template-columns: 1fr; gap: 10px; }
+    .ctrl { display:flex; align-items:center; justify-content: space-between; gap: 10px; }
+    .ctrl label { font-size: 12px; opacity:.8; }
+    .ctrl .right { display:flex; gap:10px; align-items:center; }
+    input[type="range"] { width: 220px; }
+    .pill { font-size: 12px; padding: 3px 8px; border: 1px solid #232336; border-radius: 999px; background:#121220; opacity:.9; }
+    .row2 { display:flex; gap: 10px; flex-wrap: wrap; align-items:center; justify-content: space-between; }
+    .muted { opacity:.65; font-size: 12px; }
+    .danger { background:#26121a; }
+    .kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11px; border:1px solid #232336; border-bottom-width: 2px; padding: 2px 6px; border-radius: 8px; background:#11111a; opacity:.9; }
+    @media (min-width: 980px){
+      .shell { grid-template-columns: 1.4fr .6fr; align-items:start; }
+      .panel { position: sticky; top: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>como respondería nacho</h1>
+        <p class="sub">Chat tonto: vos hablás, Nacho se ríe (risa random) o te corta con “no es gracioso”.</p>
+      </div>
+      <div class="muted">Tips: <span class="kbd">Enter</span> envía · <span class="kbd">Shift</span>+<span class="kbd">Enter</span> no hace nada (es input simple)</div>
+    </header>
+
+    <div class="shell">
+      <div>
+        <div id="chat" class="chat" aria-live="polite"></div>
+
+        <div class="bar" style="margin-top:12px;">
+          <input id="input" type="text" placeholder="Escribí algo..." autocomplete="off" />
+          <button id="send">Enviar</button>
+          <button id="clear" class="danger" title="Borra el historial">Limpiar</button>
+        </div>
+
+        <div class="muted" style="margin-top:10px;">
+          Se guarda el historial en tu navegador (localStorage).
+        </div>
+      </div>
+
+      <aside class="panel">
+        <h2>Configuración</h2>
+
+        <div class="controls">
+          <div class="ctrl">
+            <label for="pNo">Probabilidad “no es gracioso”</label>
+            <div class="right">
+              <span id="pNoVal" class="pill">13%</span>
+              <input id="pNo" type="range" min="0" max="60" step="1" value="13" />
+            </div>
+          </div>
+
+          <div class="ctrl">
+            <label for="chaos">Modo esquizo (más caótico)</label>
+            <div class="right">
+              <span id="chaosVal" class="pill">OFF</span>
+              <input id="chaos" type="range" min="0" max="1" step="1" value="0" />
+            </div>
+          </div>
+
+          <div class="ctrl">
+            <label for="speed">Velocidad de respuesta</label>
+            <div class="right">
+              <span id="speedVal" class="pill">Normal</span>
+              <input id="speed" type="range" min="0" max="2" step="1" value="1" />
+            </div>
+          </div>
+
+          <div class="row2" style="margin-top:6px;">
+            <button id="seedBtn" title="Fija un seed para que las risas sean reproducibles">Seed</button>
+            <span id="seedVal" class="pill" title="Seed actual">auto</span>
+          </div>
+
+          <div class="muted" style="margin-top:6px;">
+            <div><b>Cómo funciona:</b> la risa siempre usa letras tipo <b>J/A/K/S</b> y “cadencias” parecidas (JAJAJS... JKSJAJA...).</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Utils ----------
+    const $ = (id) => document.getElementById(id);
+
+    function clamp(n, a, b){ return Math.min(b, Math.max(a, n)); }
+
+    // PRNG simple con seed (Mulberry32)
+    function mulberry32(a) {
+      return function() {
+        let t = a += 0x6D2B79F5;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      }
+    }
+
+    function hashSeed(str){
+      let h = 2166136261 >>> 0;
+      for (let i=0;i<str.length;i++){
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    // ---------- State ----------
+    const STORAGE_KEY = "crn_chat_v1";
+    const SETTINGS_KEY = "crn_settings_v1";
+
+    let rng = Math.random; // se puede reemplazar si hay seed
+    let settings = {
+      pNo: 13,      // %
+      chaos: 0,     // 0/1
+      speed: 1,     // 0 slow, 1 normal, 2 fast
+      seed: null    // string o null
+    };
+
+    // ---------- UI refs ----------
+    const chat = $("chat");
+    const input = $("input");
+    const sendBtn = $("send");
+    const clearBtn = $("clear");
+    const pNo = $("pNo");
+    const pNoVal = $("pNoVal");
+    const chaos = $("chaos");
+    const chaosVal = $("chaosVal");
+    const speed = $("speed");
+    const speedVal = $("speedVal");
+    const seedBtn = $("seedBtn");
+    const seedVal = $("seedVal");
+
+    // ---------- Chat rendering ----------
+    function addMsg(text, who, ts = Date.now(), persist = true) {
+      const row = document.createElement("div");
+      row.className = `row ${who}`;
+
+      const bubbleWrap = document.createElement("div");
+
+      const bubble = document.createElement("div");
+      bubble.className = "msg";
+      bubble.textContent = text;
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      meta.textContent = new Date(ts).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+
+      bubbleWrap.appendChild(bubble);
+      bubbleWrap.appendChild(meta);
+
+      row.appendChild(bubbleWrap);
+      chat.appendChild(row);
+      chat.scrollTop = chat.scrollHeight;
+
+      if (persist) saveHistory();
+    }
+
+    function loadHistory() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      try { return JSON.parse(raw) || []; } catch { return []; }
+    }
+
+    function saveHistory() {
+      const items = [];
+      chat.querySelectorAll(".row").forEach((row) => {
+        const who = row.classList.contains("me") ? "me" : "bot";
+        const text = row.querySelector(".msg")?.textContent ?? "";
+        const meta = row.querySelector(".meta")?.textContent ?? "";
+        // meta es solo HH:MM; guardamos timestamp real al insertar
+        const ts = row.dataset.ts ? Number(row.dataset.ts) : Date.now();
+        items.push({ who, text, ts });
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function renderHistory() {
+      chat.innerHTML = "";
+      const items = loadHistory();
+      if (items.length === 0) {
+        const ts = Date.now();
+        const row = document.createElement("div");
+        row.className = "row bot";
+        row.dataset.ts = String(ts);
+
+        const bubbleWrap = document.createElement("div");
+
+        const bubble = document.createElement("div");
+        bubble.className = "msg";
+        bubble.textContent = "mandá un mensaje y mirá cómo responde nacho";
+
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.textContent = new Date(ts).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+
+        bubbleWrap.appendChild(bubble);
+        bubbleWrap.appendChild(meta);
+        row.appendChild(bubbleWrap);
+
+        chat.appendChild(row);
+        saveHistory();
+        return;
+      }
+      for (const it of items) {
+        const ts = it.ts || Date.now();
+        const row = document.createElement("div");
+        row.className = `row ${it.who}`;
+        row.dataset.ts = String(ts);
+
+        const bubbleWrap = document.createElement("div");
+
+        const bubble = document.createElement("div");
+        bubble.className = "msg";
+        bubble.textContent = it.text;
+
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.textContent = new Date(ts).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+
+        bubbleWrap.appendChild(bubble);
+        bubbleWrap.appendChild(meta);
+        row.appendChild(bubbleWrap);
+        chat.appendChild(row);
+      }
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    // ---------- Settings ----------
+    function applyRng() {
+      if (settings.seed && settings.seed.trim()) {
+        const h = hashSeed(settings.seed.trim());
+        rng = mulberry32(h);
+      } else {
+        rng = Math.random;
+      }
+    }
+
+    function loadSettings() {
+      const raw = localStorage.getItem(SETTINGS_KEY);
+      if (!raw) return;
+      try {
+        const s = JSON.parse(raw);
+        settings = { ...settings, ...s };
+      } catch {}
+    }
+
+    function saveSettings() {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    }
+
+    function renderSettings() {
+      pNo.value = String(clamp(settings.pNo, 0, 60));
+      pNoVal.textContent = `${pNo.value}%`;
+
+      chaos.value = String(settings.chaos ? 1 : 0);
+      chaosVal.textContent = settings.chaos ? "ON" : "OFF";
+
+      speed.value = String(clamp(settings.speed, 0, 2));
+      speedVal.textContent = (settings.speed === 0) ? "Lenta" : (settings.speed === 2 ? "Rápida" : "Normal");
+
+      seedVal.textContent = settings.seed && settings.seed.trim() ? settings.seed.trim() : "auto";
+      applyRng();
+    }
+
+    // ---------- Nacho logic ----------
+    function randi(min, max) {
+      return Math.floor(rng() * (max - min + 1)) + min;
+    }
+
+    function maybe(p) { // p 0..1
+      return rng() < p;
+    }
+
+    function nachoLaugh() {
+      // bloques base: mantienen "esa onda" JAJAJS / JKSJAJAJAJSJ
+      const baseBlocks = ["JA", "JKS", "AJA", "JSJ", "JAJ", "KSJ", "JAS", "JAA", "JSA"];
+      const chaosBlocks = ["J", "A", "K", "S", "JAJA", "JKSJ", "AJ", "KS", "SJS", "KJK", "JAAJ", "JSSJ"];
+
+      const blocks = settings.chaos ? baseBlocks.concat(chaosBlocks) : baseBlocks;
+
+      const targetLen = settings.chaos ? randi(8, 22) : randi(6, 14);
+      let out = "";
+
+      while (out.length < targetLen) {
+        out += blocks[randi(0, blocks.length - 1)];
+        if (settings.chaos && maybe(0.25)) out += blocks[randi(0, blocks.length - 1)];
+      }
+
+      out = out.slice(0, targetLen).toUpperCase();
+
+      // normalización para asegurar "formato" (solo J/A/K/S y arranque con J)
+      out = out.replace(/[^JAKS]/g, "J");
+      if (!out.includes("A")) out = out.slice(0, -1) + "A";
+      if (!out.startsWith("J")) out = "J" + out.slice(1);
+
+      // micro-variaciones (sin romper el formato)
+      if (maybe(0.15)) out = out + (maybe(0.5) ? "J" : "S");
+      if (maybe(0.12) && out.length > 6) out = out.slice(0, -1); // a veces un corte raro
+
+      return out;
+    }
+
+    function nachoReply() {
+      const pNoChance = clamp(settings.pNo, 0, 60) / 100;
+      if (maybe(pNoChance)) return "no es gracioso";
+      return nachoLaugh();
+    }
+
+    function responseDelayMs() {
+      // 0 slow, 1 normal, 2 fast
+      if (settings.speed === 0) return randi(650, 1200);
+      if (settings.speed === 2) return randi(120, 360);
+      return randi(250, 650);
+    }
+
+    // ---------- Actions ----------
+    function send() {
+      const text = input.value.trim();
+      if (!text) return;
+
+      const tsMe = Date.now();
+      const rowMe = document.createElement("div");
+      rowMe.className = "row me";
+      rowMe.dataset.ts = String(tsMe);
+
+      const wrap = document.createElement("div");
+
+      const bubble = document.createElement("div");
+      bubble.className = "msg";
+      bubble.textContent = text;
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      meta.textContent = new Date(tsMe).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+
+      wrap.appendChild(bubble);
+      wrap.appendChild(meta);
+      rowMe.appendChild(wrap);
+
+      chat.appendChild(rowMe);
+      chat.scrollTop = chat.scrollHeight;
+
+      input.value = "";
+      saveHistory();
+
+      setTimeout(() => {
+        const reply = nachoReply();
+        const tsBot = Date.now();
+
+        const row = document.createElement("div");
+        row.className = "row bot";
+        row.dataset.ts = String(tsBot);
+
+        const w = document.createElement("div");
+        const b = document.createElement("div");
+        b.className = "msg";
+        b.textContent = reply;
+
+        const m = document.createElement("div");
+        m.className = "meta";
+        m.textContent = new Date(tsBot).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+
+        w.appendChild(b);
+        w.appendChild(m);
+        row.appendChild(w);
+
+        chat.appendChild(row);
+        chat.scrollTop = chat.scrollHeight;
+        saveHistory();
+      }, responseDelayMs());
+    }
+
+    function clearAll() {
+      localStorage.removeItem(STORAGE_KEY);
+      chat.innerHTML = "";
+      renderHistory();
+    }
+
+    // ---------- Wire up ----------
+    sendBtn.addEventListener("click", send);
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") send();
+    });
+
+    clearBtn.addEventListener("click", clearAll);
+
+    pNo.addEventListener("input", () => {
+      settings.pNo = Number(pNo.value);
+      pNoVal.textContent = `${pNo.value}%`;
+      saveSettings();
+    });
+
+    chaos.addEventListener("input", () => {
+      settings.chaos = Number(chaos.value) ? 1 : 0;
+      chaosVal.textContent = settings.chaos ? "ON" : "OFF";
+      saveSettings();
+    });
+
+    speed.addEventListener("input", () => {
+      settings.speed = Number(speed.value);
+      speedVal.textContent = (settings.speed === 0) ? "Lenta" : (settings.speed === 2 ? "Rápida" : "Normal");
+      saveSettings();
+    });
+
+    seedBtn.addEventListener("click", () => {
+      const current = settings.seed && settings.seed.trim() ? settings.seed.trim() : "";
+      const s = prompt("Seed (texto). Vacío = auto.", current);
+      if (s === null) return;
+      settings.seed = s.trim() ? s.trim() : null;
+      seedVal.textContent = settings.seed ? settings.seed : "auto";
+      applyRng();
+      saveSettings();
+    });
+
+    // init
+    loadSettings();
+    renderSettings();
+    renderHistory();
+    input.focus();
+  </script>
+</body>
+</html>
